@@ -1,0 +1,6 @@
+{
+    "name": "CLecho",
+    "dependencies" : [
+        "boost-program-options"
+    ]
+}
