@@ -14,12 +14,7 @@ using boost::system::error_code;
 //Корутины - функции, живущие в куче. Они умеют останавливать своё
 //выполнение и продолжать с того места, где остановилась
 
-std::string get_req = 
-    "GET / HTTP/1.1\r\n"
-    "Host: google.com\r\n"
-    "Connection: close\r\n\r\n";
-
-asio::awaitable<void> send_req(tcp::socket& sock)
+asio::awaitable<void> send_req(tcp::socket& sock,const std::string get_req)
 {
     co_await sock.async_write_some(
         asio::buffer(get_req),
@@ -46,7 +41,7 @@ asio::awaitable<void> session(std::string host,std::string path)
     tcp::socket socket(executor);
 
     std::string get_req =
-        "GET "+ path+" HTTP/1.1\r\n"
+        "GET "+ path +" HTTP/1.1\r\n"
         "Host: " + host + "\r\n"
         "Connection: close\r\n\r\n";
     try
@@ -57,7 +52,7 @@ asio::awaitable<void> session(std::string host,std::string path)
 
         std::array<char,1024> data;
 
-        co_await send_req(socket);
+        co_await send_req(socket,get_req);
 
         size_t bytes = co_await read_data(socket,data);
         std::cout << "\033[1;97mBytes read: \033[32m" << bytes << "\033[0m" <<  std::endl;
